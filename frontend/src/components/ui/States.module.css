@@ -1,0 +1,49 @@
+.box {
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-graphite);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.description {
+  color: var(--text-secondary);
+  font-size: 13px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.errorBox {
+  border-color: var(--status-critical-ui);
+  background: var(--status-critical-bg);
+}
+
+.errorTitle {
+  color: var(--status-critical-text);
+}
+
+.skeleton {
+  display: block;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  height: 14px;
+  width: 100%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
