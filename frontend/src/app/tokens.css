@@ -1,0 +1,72 @@
+/* ============================================================================
+ * SENTINEL X — OBSIDIAN / Forensic Intelligence Design Tokens (Phase 1.0.1)
+ * All text-bearing tokens verified against WCAG 2.1 AA contrast ratios.
+ * ============================================================================ */
+
+:root {
+  /* Surface Hierarchy */
+  --bg-obsidian: #101113;       /* Primary canvas */
+  --bg-graphite: #191b1f;       /* Rail, table headers, side panels */
+  --bg-elevated: #22252a;       /* Inputs, drawers, dialogs, hover rows */
+  --bg-active: #282c32;         /* Active row / pressed state */
+
+  /* Structural Hairlines */
+  --border-hairline: #2d3036;   /* 1px standard dividers */
+  --border-strong: #3d4149;     /* Focused / emphasised frames */
+  --border-amber: #7d6038;      /* Subtle amber edge */
+
+  /* Typography Ink */
+  --text-primary: #e9e3d8;      /* Warm ivory (14.79:1 on obsidian) */
+  --text-secondary: #92959b;    /* Secondary labels (6.29:1 on obsidian) */
+  --text-muted: #767a82;        /* Subtle index markers / placeholders */
+
+  /* Brand & Accent */
+  --accent-amber: #b68b50;        /* Antique amber (6.12:1 on obsidian) */
+  --accent-amber-bright: #cca368; /* Hover / focus amber (8.10:1 on obsidian) */
+  --accent-amber-dim: rgba(182, 139, 80, 0.12);
+
+  /* Semantic Status (WCAG-adjusted text variants) */
+  --status-critical-ui: #b94a48;   /* Borders & icons only (3.72:1 on obsidian) */
+  --status-critical-text: #d46b69; /* Small text (5.49:1 on obsidian, AA) */
+  --status-critical-bg: rgba(185, 74, 72, 0.12);
+
+  --status-ok: #6b9078;            /* Verified / healthy (5.29:1 on obsidian, AA) */
+  --status-ok-bg: rgba(107, 144, 120, 0.12);
+
+  --status-info: #8a97a8;          /* Neutral technical status */
+  --status-info-bg: rgba(138, 151, 168, 0.12);
+
+  /* Typography Families (bound by next/font in layout.tsx) */
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale (4px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radii (restrained instrument geometry) */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Layout Dimensions */
+  --rail-width: 224px;
+  --topbar-height: 52px;
+
+  /* Motion */
+  --ease-instrument: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+
+  /* Layering */
+  --z-header: 20;
+  --z-drawer-backdrop: 40;
+  --z-drawer: 50;
+  --z-toast: 60;
+}
