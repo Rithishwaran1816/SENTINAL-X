@@ -1,0 +1,75 @@
+{
+  "identities": [
+    {
+      "name": "sentinel-admin",
+      "credentials": [
+        {
+          "accessKey": "CHANGE_ME_S3_ADMIN_ACCESS_KEY",
+          "secretKey": "CHANGE_ME_S3_ADMIN_SECRET_KEY"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "Write",
+        "List",
+        "Tagging"
+      ]
+    },
+    {
+      "name": "sentinel-app",
+      "credentials": [
+        {
+          "accessKey": "CHANGE_ME_S3_APP_ACCESS_KEY",
+          "secretKey": "CHANGE_ME_S3_APP_SECRET_KEY"
+        }
+      ],
+      "actions": [
+        "Read:sentinel-evidence-vault",
+        "Write:sentinel-evidence-vault",
+        "List:sentinel-evidence-vault",
+        "Tagging:sentinel-evidence-vault",
+        "Read:sentinel-forensic-scratch",
+        "Write:sentinel-forensic-scratch",
+        "List:sentinel-forensic-scratch",
+        "Tagging:sentinel-forensic-scratch"
+      ]
+    },
+    {
+      "name": "sentinel-forensics-ro",
+      "credentials": [
+        {
+          "accessKey": "CHANGE_ME_S3_FORENSICS_RO_ACCESS_KEY",
+          "secretKey": "CHANGE_ME_S3_FORENSICS_RO_SECRET_KEY"
+        }
+      ],
+      "actions": [
+        "Read:sentinel-evidence-vault",
+        "List:sentinel-evidence-vault",
+        "GetObjectRetention:sentinel-evidence-vault",
+        "GetObjectLegalHold:sentinel-evidence-vault",
+        "GetBucketObjectLockConfiguration:sentinel-evidence-vault",
+        "Read:sentinel-forensic-scratch",
+        "Write:sentinel-forensic-scratch",
+        "List:sentinel-forensic-scratch"
+      ]
+    },
+    {
+      "name": "sentinel-retention",
+      "credentials": [
+        {
+          "accessKey": "CHANGE_ME_S3_RETENTION_ACCESS_KEY",
+          "secretKey": "CHANGE_ME_S3_RETENTION_SECRET_KEY"
+        }
+      ],
+      "actions": [
+        "List:sentinel-evidence-vault",
+        "GetObjectRetention:sentinel-evidence-vault",
+        "PutObjectRetention:sentinel-evidence-vault",
+        "GetObjectLegalHold:sentinel-evidence-vault",
+        "PutObjectLegalHold:sentinel-evidence-vault",
+        "GetBucketObjectLockConfiguration:sentinel-evidence-vault"
+      ]
+    }
+  ]
+}

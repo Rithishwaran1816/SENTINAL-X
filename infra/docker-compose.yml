@@ -1,0 +1,188 @@
+# ==============================================================================
+# SENTINEL X — Local Development Infrastructure Stack (Milestone 0.6)
+# Services:
+#   - postgres           (PostgreSQL 18.7 Alpine)
+#   - redis              (Redis 8.12.2 Alpine, authenticated + AOF/RDB)
+#   - seaweedfs-master   (SeaweedFS 4.59 Master)
+#   - seaweedfs-volume   (SeaweedFS 4.59 Volume)
+#   - seaweedfs-filer    (SeaweedFS 4.59 Filer)
+#   - seaweedfs-s3       (SeaweedFS 4.59 S3 Gateway — candidate pending PoC)
+#
+# Security:
+#   - All host-published ports bind strictly to 127.0.0.1 (never 0.0.0.0).
+#   - Internal SeaweedFS master/volume/filer ports are NOT published to the host.
+#   - All services communicate over isolated bridge network `sentinel-x-internal`.
+#   - Secrets live in ignored `.env` and `infra/*/secrets/` files.
+# ==============================================================================
+
+name: sentinel-x
+
+networks:
+  sentinel_x_internal:
+    name: sentinel-x-internal
+    driver: bridge
+
+volumes:
+  sentinel_x_postgres_data:
+    name: sentinel-x-postgres-data
+  sentinel_x_redis_data:
+    name: sentinel-x-redis-data
+  sentinel_x_seaweedfs_master:
+    name: sentinel-x-seaweedfs-master
+  sentinel_x_seaweedfs_volume:
+    name: sentinel-x-seaweedfs-volume
+  sentinel_x_seaweedfs_filer:
+    name: sentinel-x-seaweedfs-filer
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    container_name: sentinel-x-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel_x}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-sentinel_x_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD must be set in .env}
+      POSTGRES_MIGRATOR_USER: ${POSTGRES_MIGRATOR_USER:-sentinel_x_migrator}
+      POSTGRES_MIGRATOR_PASSWORD: ${POSTGRES_MIGRATOR_PASSWORD:?POSTGRES_MIGRATOR_PASSWORD must be set in .env}
+      POSTGRES_APP_USER: ${POSTGRES_USER:-sentinel_x_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sentinel_x_postgres_data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  redis:
+    image: redis:8.12.2-alpine
+    container_name: sentinel-x-redis
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - sentinel_x_redis_data:/data
+      - ./redis/secrets/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seaweedfs-master:
+    image: chrislusf/seaweedfs:4.59
+    container_name: sentinel-x-seaweedfs-master
+    restart: unless-stopped
+    command:
+      - master
+      - -ip=seaweedfs-master
+      - -ip.bind=0.0.0.0
+      - -port=9333
+      - -mdir=/data
+      - -defaultReplication=000
+      - -volumeSizeLimitMB=1024
+    volumes:
+      - sentinel_x_seaweedfs_master:/data
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs:4.59
+    container_name: sentinel-x-seaweedfs-volume
+    restart: unless-stopped
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+    command:
+      - volume
+      - -mserver=seaweedfs-master:9333
+      - -ip=seaweedfs-volume
+      - -ip.bind=0.0.0.0
+      - -port=8080
+      - -dir=/data
+      - -max=32
+    volumes:
+      - sentinel_x_seaweedfs_volume:/data
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs:4.59
+    container_name: sentinel-x-seaweedfs-filer
+    restart: unless-stopped
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+      seaweedfs-volume:
+        condition: service_healthy
+    command:
+      - filer
+      - -master=seaweedfs-master:9333
+      - -ip=seaweedfs-filer
+      - -ip.bind=0.0.0.0
+      - -port=8888
+      - -defaultStoreDir=/data
+    volumes:
+      - sentinel_x_seaweedfs_filer:/data
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8888/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seaweedfs-s3:
+    image: chrislusf/seaweedfs:4.59
+    container_name: sentinel-x-seaweedfs-s3
+    restart: unless-stopped
+    depends_on:
+      seaweedfs-filer:
+        condition: service_healthy
+    command:
+      - s3
+      - -filer=seaweedfs-filer:8888
+      - -ip.bind=0.0.0.0
+      - -port=8333
+      - -config=/etc/seaweedfs/s3.json
+      - -autoCreateBucket=false
+      - -iam=true
+      - -iam.readOnly=true
+    ports:
+      - "127.0.0.1:${OBJECT_STORAGE_PORT:-8333}:8333"
+    volumes:
+      - ./seaweedfs/secrets/s3.json:/etc/seaweedfs/s3.json:ro
+    networks:
+      - sentinel_x_internal
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8333 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

@@ -39,7 +39,9 @@ If a verification check detects a mismatch in either SHA-256 or BLAKE3 (or missi
 - Emit a high-priority, tamper-evident audit log event.
 - Block downstream forensic trust/reporting on the affected artifact until investigated.
 
-## 6. Storage Protection
+## 6. Storage Protection & Retention Metadata
 
 - Original evidence must **never** be modified by forensic processing.
-- **SeaweedFS** is the candidate object storage system, **subject to passing an Object Lock (WORM) Proof of Concept (PoC)** before production commitment.
+- **SeaweedFS `4.59`** provides verified Object Lock (`COMPLIANCE` `365 Days` default retention on `sentinel-evidence-vault`, `LEGAL HOLD`) and granular least-privilege IAM authorization (see [OBJECT_LOCK_POC.md](file:///home/rithishwaran/Projects/Sentinal-X/docs/OBJECT_LOCK_POC.md) and [ADVANCED_IAM_OBJECT_LOCK_REVIEW.md](file:///home/rithishwaran/Projects/Sentinal-X/docs/ADVANCED_IAM_OBJECT_LOCK_REVIEW.md)).
+- Implemented in **Milestone 0.8.0** ([MILESTONE_0_8_0_IMPLEMENTATION_REPORT.md](file:///home/rithishwaran/Projects/Sentinal-X/docs/MILESTONE_0_8_0_IMPLEMENTATION_REPORT.md)): streaming server-side **SHA-256 + BLAKE3** computation, automatic `COMPLIANCE` 365-day verification via `HeadObject`, isolated `sentinel-retention` metadata inspection, and append-only `audit.audit_events` with PostgreSQL `UPDATE`/`DELETE`/`TRUNCATE` triggers.
+- **Object Lock alone does not prove complete forensic integrity:** End-to-end evidentiary integrity requires combining Object Lock with **server-side dual hashing (SHA-256 + BLAKE3)**, **append-only custody/audit records**, **least-privilege identity separation**, and **host/volume-level security controls**.
