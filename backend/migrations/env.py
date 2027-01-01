@@ -12,6 +12,12 @@ from sqlalchemy import engine_from_config, pool
 from backend.app.core.config import DEFAULT_ENV_FILE
 from backend.app.core.database import Base
 from backend.app.modules.audit.models import AuditEvent  # noqa: F401
+from backend.app.modules.cases.models import (  # noqa: F401
+    Case,
+    CaseEvidence,
+    CaseInvestigator,
+    CustodyEvent,
+)
 from backend.app.modules.evidence.models import EvidenceItem  # noqa: F401
 from backend.app.modules.iam.models import User  # noqa: F401
 

@@ -1,6 +1,6 @@
 # Development Roadmap — Sentinel X
 
-> **Status:** Updated at Milestone 0.8.1 Completion
+> **Status:** Updated at Milestone 0.9.0 Completion
 
 ## Milestones
 
@@ -39,7 +39,11 @@
 - **Status:** Completed ([MILESTONE_0_8_1_QA_REPORT.md](file:///home/rithishwaran/Projects/Sentinal-X/docs/MILESTONE_0_8_1_QA_REPORT.md)).
 - **Key Outputs:** Verified official `origin` (`0/0` vs `origin/main` after `git fetch`), `ruff check backend` (`0` errors), `mypy` (`0` errors in 38 files), `ruff format --check` (`43` files formatted), expanded suite to `28/28` passing (including failure-injection, extended JWT claims, multi-chunk hashing, and Redis DLQ retry tests), and verified all 6 containers, 5 volumes, and protected PoC objects intact.
 
-### Milestone 0.9.0+ — Next Implementation Phases
+### Milestone 0.9.0 — Case Management & Forensic Intelligence Foundation
+- **Status:** Completed (`35/35` unit, integration & security tests passing; [MILESTONE_0_9_0_IMPLEMENTATION_REPORT.md](file:///home/rithishwaran/Projects/Sentinal-X/docs/MILESTONE_0_9_0_IMPLEMENTATION_REPORT.md)).
+- **Key Outputs:** Alembic migration `0002_case_management` (`public.cases`, `public.case_investigators`, `public.case_evidence` with partial unique active-pair index and `RESTRICT` FK to independent evidence, append-only `audit.custody_events` with `UPDATE`/`DELETE`/`TRUNCATE` triggers), explicit validated case lifecycle transitions, deny-by-default case-level authorisation (non-disclosure `404`), case-context integrity verification, and full RBAC/IDOR/custody test suite.
+
+### Milestone 1.0.0+ — Next Implementation Phases
 *(Planned — awaiting approval)*
 
 1. **Backend Core & Database Foundations**:

@@ -54,6 +54,15 @@ class NotFoundError(AppError):
         )
 
 
+class ConflictError(AppError):
+    def __init__(self, message: str = "Resource state conflict.") -> None:
+        super().__init__(
+            message,
+            status_code=status.HTTP_409_CONFLICT,
+            error_code="conflict",
+        )
+
+
 class ValidationError(AppError):
     def __init__(self, message: str = "Invalid request.") -> None:
         super().__init__(

@@ -28,15 +28,40 @@ class Role(StrEnum):
 
 # Explicit permission mapping (no wildcard/implicit escalation)
 ROLE_PERMISSIONS: dict[Role, frozenset[str]] = {
-    Role.ANALYST: frozenset({"evidence:read"}),
+    Role.ANALYST: frozenset({"evidence:read", "case:read"}),
     Role.INVESTIGATOR: frozenset(
-        {"evidence:read", "evidence:upload", "retention:read"}
+        {
+            "evidence:read",
+            "evidence:upload",
+            "retention:read",
+            "case:create",
+            "case:read",
+            "case:update",
+            "case:assign",
+            "case:associate_evidence",
+            "custody:read",
+        }
     ),
     Role.FORENSICS_ENGINEER: frozenset(
-        {"evidence:read", "evidence:upload", "retention:read", "integrity:read"}
+        {
+            "evidence:read",
+            "evidence:upload",
+            "retention:read",
+            "integrity:read",
+            "case:read",
+            "case:associate_evidence",
+            "custody:read",
+        }
     ),
     Role.AUDITOR: frozenset(
-        {"evidence:read", "retention:read", "integrity:read", "audit:read"}
+        {
+            "evidence:read",
+            "retention:read",
+            "integrity:read",
+            "audit:read",
+            "case:read",
+            "custody:read",
+        }
     ),
     Role.ADMIN: frozenset(
         {
@@ -45,6 +70,12 @@ ROLE_PERMISSIONS: dict[Role, frozenset[str]] = {
             "retention:read",
             "integrity:read",
             "audit:read",
+            "case:create",
+            "case:read",
+            "case:update",
+            "case:assign",
+            "case:associate_evidence",
+            "custody:read",
         }
     ),
 }
